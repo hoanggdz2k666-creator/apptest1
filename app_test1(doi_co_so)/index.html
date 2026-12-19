@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đổi Hệ Cơ Số &amp; Luyện Tính Nhẩm</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elevated: #111827;
+      --bg-card: #151d2e;
+      --bg-input: #0d1320;
+      --border: #243047;
+      --border-hover: #354769;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.12);
+      --error: #fb7185;
+      --error-soft: rgba(251, 113, 133, 0.12);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.13);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 0%, rgba(129, 140, 248, 0.08), transparent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 48px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--text);
+      border-color: var(--border-hover);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .tab-btn .tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      transition: background 0.18s ease;
+    }
+
+    .tab-btn.active .tab-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Shared Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tab 1: Converter */
+    .converter-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .btn-ghost {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .converter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .base-field {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .base-field:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+
+    .base-field.has-error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px var(--error-soft);
+    }
+
+    .base-field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .base-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .base-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .base-field[data-base="2"] .base-tag {
+      background: rgba(52, 211, 153, 0.13);
+      color: #34d399;
+    }
+
+    .base-field[data-base="8"] .base-tag {
+      background: rgba(251, 191, 36, 0.13);
+      color: #fbbf24;
+    }
+
+    .base-field[data-base="16"] .base-tag {
+      background: rgba(129, 140, 248, 0.16);
+      color: #a5b4fc;
+    }
+
+    .base-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .copy-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border);
+    }
+
+    .copy-btn.copied {
+      color: var(--success);
+      border-color: rgba(52, 211, 153, 0.35);
+      background: var(--success-soft);
+    }
+
+    .num-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.15rem;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .num-input::placeholder {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+    }
+
+    .base-field.is-stale .num-input {
+      color: var(--text-dim);
+    }
+
+    .field-meta {
+      min-height: 19px;
+      font-size: 0.79rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      word-break: break-all;
+    }
+
+    .field-meta.error-text {
+      color: var(--error);
+    }
+
+    .binary-group-preview {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    /* Quick preset chips */
+    .quick-samples {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-samples span {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .chip {
+      appearance: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Tab 2: Practice */
+    .practice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .difficulty-group {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .diff-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .diff-btn:hover {
+      color: var(--text);
+    }
+
+    .diff-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .stat-pill.streak-hot {
+      border-color: rgba(251, 191, 36, 0.4);
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .stat-pill.streak-hot strong {
+      color: var(--warn);
+    }
+
+    .quiz-card {
+      padding: 24px 22px;
+    }
+
+    .quiz-direction {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .dir-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .dir-badge .mono {
+      color: var(--accent);
+    }
+
+    .dir-arrow {
+      color: var(--text-dim);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .question-display {
+      text-align: center;
+      padding: 20px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+
+    .question-prompt {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .question-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.7rem, 6vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .question-value sub {
+      font-size: 0.52em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-left: 2px;
+      vertical-align: -0.22em;
+    }
+
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .answer-input-wrap {
+      flex: 1;
+      position: relative;
+    }
+
+    .answer-input {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.15rem;
+      padding: 12px 54px 12px 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .answer-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+
+    .answer-input.input-invalid {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px var(--error-soft);
+    }
+
+    .answer-suffix {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #0b0f17;
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .quiz-input-hint {
+      min-height: 20px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .quiz-input-hint.error-text {
+      color: var(--error);
+    }
+
+    /* Feedback & Steps */
+    .feedback-box {
+      margin-top: 16px;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .feedback-box.correct {
+      background: var(--success-soft);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .feedback-box.wrong {
+      background: var(--error-soft);
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .feedback-status {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-box.correct .feedback-status {
+      color: var(--success);
+    }
+
+    .feedback-box.wrong .feedback-status {
+      color: var(--error);
+    }
+
+    .feedback-answer {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .feedback-answer .mono {
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(0, 0, 0, 0.28);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .explain-block {
+      background: rgba(11, 15, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .explain-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .explain-steps {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .explain-steps li {
+      line-height: 1.55;
+    }
+
+    .explain-pre {
+      margin: 6px 0 4px;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .explain-summary {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .explain-summary strong {
+      color: var(--text);
+    }
+
+    .quiz-footer {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      body {
+        padding: 18px 12px 36px;
+      }
+
+      .converter-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .quiz-card {
+        padding: 18px 14px;
+      }
+
+      .answer-row {
+        flex-direction: column;
+      }
+
+      .btn-primary, .btn-secondary {
+        width: 100%;
+      }
+
+      .practice-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .difficulty-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stats-bar {
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="header-badge">BIN · OCT · DEC · HEX</div>
+      <h1>Đổi Hệ Cơ Số &amp; Luyện Tính Nhẩm</h1>
+      <p>Chuyển đổi tức thì 4 hệ cơ số và rèn phản xạ đổi số theo từng bước.</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Chức năng chính">
+      <button
+        class="tab-btn active"
+        id="tab-converter"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-converter"
+        type="button"
+      >
+        <span class="tab-dot"></span>
+        Chuyển đổi nhanh
+      </button>
+      <button
+        class="tab-btn"
+        id="tab-practice"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-practice"
+        type="button"
+      >
+        <span class="tab-dot"></span>
+        Luyện tính nhẩm
+      </button>
+    </nav>
+
+    <!-- TAB 1: CONVERTER -->
+    <section
+      class="panel active"
+      id="panel-converter"
+      role="tabpanel"
+      aria-labelledby="tab-converter"
+    >
+      <div class="converter-toolbar">
+        <span class="toolbar-hint">Nhập vào bất kỳ ô nào — 3 hệ còn lại tự động cập nhật.</span>
+        <button class="btn-ghost" id="btn-clear-all" type="button">Xóa tất cả</button>
+      </div>
+
+      <div class="converter-grid">
+        <div class="base-field" data-base="10">
+          <div class="base-field-head">
+            <div class="base-title">
+              <span class="base-tag">DEC · 10</span>
+              <span class="base-name">Thập phân</span>
+            </div>
+            <button class="copy-btn" data-copy="10" type="button">Sao chép</button>
+          </div>
+          <input
+            id="input-10"
+            class="num-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="VD: 255"
+            aria-label="Số hệ 10 (Thập phân)"
+          />
+          <div class="field-meta" id="meta-10">Ký tự hợp lệ: 0–9</div>
+        </div>
+
+        <div class="base-field" data-base="2">
+          <div class="base-field-head">
+            <div class="base-title">
+              <span class="base-tag">BIN · 2</span>
+              <span class="base-name">Nhị phân</span>
+            </div>
+            <button class="copy-btn" data-copy="2" type="button">Sao chép</button>
+          </div>
+          <input
+            id="input-2"
+            class="num-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="VD: 11111111"
+            aria-label="Số hệ 2 (Nhị phân)"
+          />
+          <div class="field-meta" id="meta-2">Ký tự hợp lệ: 0, 1</div>
+        </div>
+
+        <div class="base-field" data-base="8">
+          <div class="base-field-head">
+            <div class="base-title">
+              <span class="base-tag">OCT · 8</span>
+              <span class="base-name">Bát phân</span>
+            </div>
+            <button class="copy-btn" data-copy="8" type="button">Sao chép</button>
+          </div>
+          <input
+            id="input-8"
+            class="num-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="VD: 377"
+            aria-label="Số hệ 8 (Bát phân)"
+          />
+          <div class="field-meta" id="meta-8">Ký tự hợp lệ: 0–7</div>
+        </div>
+
+        <div class="base-field" data-base="16">
+          <div class="base-field-head">
+            <div class="base-title">
+              <span class="base-tag">HEX · 16</span>
+              <span class="base-name">Thập lục phân</span>
+            </div>
+            <button class="copy-btn" data-copy="16" type="button">Sao chép</button>
+          </div>
+          <input
+            id="input-16"
+            class="num-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="VD: FF"
+            aria-label="Số hệ 16 (Thập lục phân)"
+          />
+          <div class="field-meta" id="meta-16">Ký tự hợp lệ: 0–9, A–F</div>
+        </div>
+      </div>
+
+      <div class="quick-samples" aria-label="Giá trị mẫu nhanh">
+        <span>Thử nhanh:</span>
+        <button class="chip" data-sample="42" type="button">42</button>
+        <button class="chip" data-sample="63" type="button">63</button>
+        <button class="chip" data-sample="128" type="button">128</button>
+        <button class="chip" data-sample="255" type="button">255</button>
+        <button class="chip" data-sample="1024" type="button">1024</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRACTICE -->
+    <section
+      class="panel"
+      id="panel-practice"
+      role="tabpanel"
+      aria-labelledby="tab-practice"
+    >
+      <div class="practice-top">
+        <div class="difficulty-group" role="group" aria-label="Chọn độ khó">
+          <button class="diff-btn active" data-diff="easy" type="button">Dễ (0–63)</button>
+          <button class="diff-btn" data-diff="medium" type="button">Trung bình (0–255)</button>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-pill" title="Số câu đúng trên tổng số câu đã trả lời">
+            Điểm: <strong id="stat-score">0 / 0</strong>
+          </div>
+          <div class="stat-pill" id="streak-pill" title="Chuỗi trả lời đúng liên tiếp">
+            Streak: <strong id="stat-streak">0</strong>
+          </div>
+          <div class="stat-pill" title="Chuỗi đúng cao nhất">
+            Kỷ lục: <strong id="stat-best">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card quiz-card">
+        <div class="quiz-direction">
+          <span class="dir-badge" id="from-badge">Hệ <span class="mono">10</span> (Thập phân)</span>
+          <span class="dir-arrow" aria-hidden="true">→</span>
+          <span class="dir-badge" id="to-badge">Hệ <span class="mono">2</span> (Nhị phân)</span>
+        </div>
+
+        <div class="question-display">
+          <div class="question-prompt" id="question-prompt">Đổi số sau sang hệ 2 (Nhị phân):</div>
+          <div class="question-value" id="question-value">42<sub>10</sub></div>
+        </div>
+
+        <form id="quiz-form" autocomplete="off">
+          <div class="answer-row">
+            <div class="answer-input-wrap">
+              <input
+                id="quiz-answer"
+                class="answer-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Nhập đáp án..."
+                aria-label="Nhập đáp án"
+              />
+              <span class="answer-suffix" id="answer-suffix">hệ 2</span>
+            </div>
+            <button class="btn-primary" id="btn-check" type="submit">Kiểm tra</button>
+            <button class="btn-secondary" id="btn-next" type="button">Câu mới</button>
+          </div>
+          <div class="quiz-input-hint" id="quiz-hint">Chỉ nhập ký tự hợp lệ của hệ đích (không cần tiền tố 0b, 0x).</div>
+        </form>
+
+        <div class="feedback-box" id="feedback-box" aria-live="polite">
+          <div class="feedback-header">
+            <div class="feedback-status" id="feedback-status"></div>
+            <div class="feedback-answer" id="feedback-answer"></div>
+          </div>
+          <div class="explain-block" id="explain-block"></div>
+        </div>
+
+        <div class="quiz-footer">
+          <span>Nhấn <span class="kbd">Enter</span> để kiểm tra hoặc sang câu tiếp theo.</span>
+          <button class="btn-ghost" id="btn-reset-stats" type="button">Đặt lại điểm</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const BASES = [10, 2, 8, 16];
+      const BASE_INFO = {
+        2: {
+          short: "BIN",
+          name: "Nhị phân",
+          regex: /^[01]+$/,
+          invalidRegex: /[^01]/g,
+          allowedText: "0, 1",
+          defaultMeta: "Ký tự hợp lệ: 0, 1"
+        },
+        8: {
+          short: "OCT",
+          name: "Bát phân",
+          regex: /^[0-7]+$/,
+          invalidRegex: /[^0-7]/g,
+          allowedText: "0–7",
+          defaultMeta: "Ký tự hợp lệ: 0–7"
+        },
+        10: {
+          short: "DEC",
+          name: "Thập phân",
+          regex: /^[0-9]+$/,
+          invalidRegex: /[^0-9]/g,
+          allowedText: "0–9",
+          defaultMeta: "Ký tự hợp lệ: 0–9"
+        },
+        16: {
+          short: "HEX",
+          name: "Thập lục phân",
+          regex: /^[0-9A-Fa-f]+$/,
+          invalidRegex: /[^0-9A-Fa-f]/g,
+          allowedText: "0–9, A–F",
+          defaultMeta: "Ký tự hợp lệ: 0–9, A–F"
+        }
+      };
+
+      const DIGITS = "0123456789ABCDEF";
+
+      // ---------- Utility helpers ----------
+      function parseBigIntBase(str, base) {
+        let value = 0n;
+        const b = BigInt(base);
+        const upper = str.toUpperCase();
+        for (let i = 0; i < upper.length; i++) {
+          const digit = DIGITS.indexOf(upper[i]);
+          if (digit < 0 || digit >= base) return null;
+          value = value * b + BigInt(digit);
+        }
+        return value;
+      }
+
+      function groupBits(binStr, size = 4) {
+        if (!binStr) return "";
+        const padLen = (size - (binStr.length % size)) % size;
+        const padded = "0".repeat(padLen) + binStr;
+        const groups = [];
+        for (let i = 0; i < padded.length; i += size) {
+          groups.push(padded.slice(i, i + size));
+        }
+        return groups.join(" ");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function toSuperscript(num) {
+        const map = {
+          "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+          "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹"
+        };
+        return String(num).split("").map(c => map[c] || c).join("");
+      }
+
+      function uniqueInvalidChars(raw, base) {
+        const matches = raw.match(BASE_INFO[base].invalidRegex) || [];
+        return Array.from(new Set(matches)).slice(0, 5);
+      }
+
+      // ---------- Tab Navigation ----------
+      const tabButtons = {
+        converter: document.getElementById("tab-converter"),
+        practice: document.getElementById("tab-practice")
+      };
+      const tabPanels = {
+        converter: document.getElementById("panel-converter"),
+        practice: document.getElementById("panel-practice")
+      };
+
+      function switchTab(target) {
+        Object.keys(tabButtons).forEach((key) => {
+          const isActive = key === target;
+          tabButtons[key].classList.toggle("active", isActive);
+          tabButtons[key].setAttribute("aria-selected", String(isActive));
+          tabPanels[key].classList.toggle("active", isActive);
+        });
+        if (target === "practice") {
+          setTimeout(() => quizAnswerInput.focus(), 40);
+        }
+      }
+
+      tabButtons.converter.addEventListener("click", () => switchTab("converter"));
+      tabButtons.practice.addEventListener("click", () => switchTab("practice"));
+
+      // ---------- TAB 1: Real-time Base Converter ----------
+      const convInputs = {};
+      const convFields = {};
+      const convMetas = {};
+
+      BASES.forEach((b) => {
+        convInputs[b] = document.getElementById(`input-${b}`);
+        convFields[b] = document.querySelector(`.base-field[data-base="${b}"]`);
+        convMetas[b] = document.getElementById(`meta-${b}`);
+      });
+
+      function resetConverterErrors() {
+        BASES.forEach((b) => {
+          convFields[b].classList.remove("has-error", "is-stale");
+          convMetas[b].classList.remove("error-text");
+          convMetas[b].textContent = BASE_INFO[b].defaultMeta;
+        });
+      }
+
+      function updateBinaryMeta(binStr) {
+        if (!binStr) {
+          convMetas[2].textContent = BASE_INFO[2].defaultMeta;
+          return;
+        }
+        const bits = binStr.length;
+        const grouped = groupBits(binStr, 4);
+        convMetas[2].innerHTML =
+          `<span>${bits} bit</span><span class="binary-group-preview">${escapeHtml(grouped)}</span>`;
+      }
+
+      function handleConverterInput(sourceBase) {
+        const raw = convInputs[sourceBase].value;
+        const cleaned = raw.replace(/\s+/g, "");
+
+        resetConverterErrors();
+
+        if (cleaned === "") {
+          BASES.forEach((b) => {
+            if (b !== sourceBase) convInputs[b].value = "";
+          });
+          return;
+        }
+
+        if (!BASE_INFO[sourceBase].regex.test(cleaned)) {
+          const badChars = uniqueInvalidChars(cleaned, sourceBase)
+            .map((c) => `"${c}"`)
+            .join(", ");
+          convFields[sourceBase].classList.add("has-error");
+          convMetas[sourceBase].classList.add("error-text");
+          convMetas[sourceBase].textContent =
+            `Sai ký tự ${badChars} — hệ ${sourceBase} chỉ dùng ${BASE_INFO[sourceBase].allowedText}`;
+          BASES.forEach((b) => {
+            if (b !== sourceBase) convFields[b].classList.add("is-stale");
+          });
+          return;
+        }
+
+        const bigVal = parseBigIntBase(cleaned, sourceBase);
+        if (bigVal === null) return;
+
+        BASES.forEach((b) => {
+          if (b !== sourceBase) {
+            convInputs[b].value = bigVal.toString(b).toUpperCase();
+          }
+        });
+
+        updateBinaryMeta(bigVal.toString(2));
+      }
+
+      BASES.forEach((b) => {
+        convInputs[b].addEventListener("input", () => handleConverterInput(b));
+      });
+
+      document.getElementById("btn-clear-all").addEventListener("click", () => {
+        BASES.forEach((b) => {
+          convInputs[b].value = "";
+        });
+        resetConverterErrors();
+        convInputs[10].focus();
+      });
+
+      document.querySelectorAll(".chip[data-sample]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          convInputs[10].value = chip.dataset.sample;
+          handleConverterInput(10);
+        });
+      });
+
+      document.querySelectorAll(".copy-btn[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const base = Number(btn.dataset.copy);
+          const val = convInputs[base].value.trim();
+          if (!val) return;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(val);
+            } else {
+              const temp = document.createElement("textarea");
+              temp.value = val;
+              temp.style.position = "fixed";
+              temp.style.opacity = "0";
+              document.body.appendChild(temp);
+              temp.select();
+              document.execCommand("copy");
+              document.body.removeChild(temp);
+            }
+            const original = btn.textContent;
+            btn.textContent = "Đã chép";
+            btn.classList.add("copied");
+            setTimeout(() => {
+              btn.textContent = original;
+              btn.classList.remove("copied");
+            }, 1200);
+          } catch (_) {
+            // Ignore clipboard permission errors silently
+          }
+        });
+      });
+
+      // ---------- TAB 2: Mental Math Trainer ----------
+      const DIFFICULTIES = {
+        easy: { min: 0, max: 63, label: "Dễ (0–63)" },
+        medium: { min: 0, max: 255, label: "Trung bình (0–255)" }
+      };
+
+      const STORAGE_KEY_BEST = "radix_trainer_best_streak_v1";
+
+      const state = {
+        difficulty: "easy",
+        score: 0,
+        total: 0,
+        streak: 0,
+        bestStreak: 0,
+        current: null, // { value, fromBase, toBase, fromStr, toStr }
+        answered: false
+      };
+
+      try {
+        const savedBest = Number(localStorage.getItem(STORAGE_KEY_BEST));
+        if (Number.isFinite(savedBest) && savedBest > 0) {
+          state.bestStreak = savedBest;
+        }
+      } catch (_) {}
+
+      const statScoreEl = document.getElementById("stat-score");
+      const statStreakEl = document.getElementById("stat-streak");
+      const statBestEl = document.getElementById("stat-best");
+      const streakPillEl = document.getElementById("streak-pill");
+
+      const fromBadgeEl = document.getElementById("from-badge");
+      const toBadgeEl = document.getElementById("to-badge");
+      const questionPromptEl = document.getElementById("question-prompt");
+      const questionValueEl = document.getElementById("question-value");
+      const quizForm = document.getElementById("quiz-form");
+      const quizAnswerInput = document.getElementById("quiz-answer");
+      const answerSuffixEl = document.getElementById("answer-suffix");
+      const btnCheck = document.getElementById("btn-check");
+      const btnNext = document.getElementById("btn-next");
+      const quizHintEl = document.getElementById("quiz-hint");
+      const feedbackBoxEl = document.getElementById("feedback-box");
+      const feedbackStatusEl = document.getElementById("feedback-status");
+      const feedbackAnswerEl = document.getElementById("feedback-answer");
+      const explainBlockEl = document.getElementById("explain-block");
+
+      function updateStatsUI() {
+        statScoreEl.textContent = `${state.score} / ${state.total}`;
+        statStreakEl.textContent = state.streak >= 3 ? `🔥 ${state.streak}` : String(state.streak);
+        statBestEl.textContent = String(state.bestStreak);
+        streakPillEl.classList.toggle("streak-hot", state.streak >= 3);
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function generateQuestion() {
+        const range = DIFFICULTIES[state.difficulty];
+        let value, fromBase, toBase;
+        let attempts = 0;
+
+        do {
+          fromBase = BASES[randomInt(0, BASES.length - 1)];
+          const otherBases = BASES.filter((b) => b !== fromBase);
+          toBase = otherBases[randomInt(0, otherBases.length - 1)];
+          value = randomInt(range.min, range.max);
+          attempts++;
+        } while (
+          state.current &&
+          value === state.current.value &&
+          fromBase === state.current.fromBase &&
+          toBase === state.current.toBase &&
+          attempts < 10
+        );
+
+        state.current = {
+          value,
+          fromBase,
+          toBase,
+          fromStr: value.toString(fromBase).toUpperCase(),
+          toStr: value.toString(toBase).toUpperCase()
+        };
+        state.answered = false;
+
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const { fromBase, toBase, fromStr } = state.current;
+        const fromInfo = BASE_INFO[fromBase];
+        const toInfo = BASE_INFO[toBase];
+
+        fromBadgeEl.innerHTML = `Hệ <span class="mono">${fromBase}</span> (${fromInfo.name})`;
+        toBadgeEl.innerHTML = `Hệ <span class="mono">${toBase}</span> (${toInfo.name})`;
+        questionPromptEl.textContent = `Đổi số sau sang hệ ${toBase} (${toInfo.name}):`;
+        questionValueEl.innerHTML = `${escapeHtml(fromStr)}<sub>${fromBase}</sub>`;
+        answerSuffixEl.textContent = `hệ ${toBase}`;
+
+        quizAnswerInput.value = "";
+        quizAnswerInput.disabled = false;
+        quizAnswerInput.classList.remove("input-invalid");
+        quizAnswerInput.inputMode = toBase === 16 ? "text" : "numeric";
+        quizAnswerInput.placeholder = `Nhập số hệ ${toBase} (${toInfo.allowedText})`;
+
+        quizHintEl.classList.remove("error-text");
+        quizHintEl.textContent = `Ký tự hợp lệ cho hệ ${toBase}: ${toInfo.allowedText}`;
+
+        btnCheck.textContent = "Kiểm tra";
+        btnNext.textContent = "Bỏ qua";
+
+        feedbackBoxEl.classList.remove("show", "correct", "wrong");
+        explainBlockEl.innerHTML = "";
+        if (tabPanels.practice.classList.contains("active")) {
+          quizAnswerInput.focus();
+        }
+      }
+
+      // ---------- Step-by-step Explanation Builders ----------
+      function buildDivisionLines(decimalVal, targetBase) {
+        if (decimalVal === 0) {
+          return [`0 ÷ ${targetBase} = 0  dư 0`];
+        }
+        const rows = [];
+        let n = decimalVal;
+        while (n > 0) {
+          const q = Math.floor(n / targetBase);
+          const r = n % targetBase;
+          const rLabel = r >= 10 ? `${r} (${DIGITS[r]})` : String(r);
+          rows.push({ n, q, rLabel });
+          n = q;
+        }
+        const maxNLen = Math.max(...rows.map((row) => String(row.n).length));
+        const maxQLen = Math.max(...rows.map((row) => String(row.q).length));
+        return rows.map((row) => {
+          const nPad = String(row.n).padStart(maxNLen, " ");
+          const qPad = String(row.q).padEnd(maxQLen, " ");
+          return `${nPad} ÷ ${targetBase} = ${qPad}  dư ${row.rLabel}`;
+        });
+      }
+
+      function buildPowerExpansion(str, base) {
+        const upper = str.toUpperCase();
+        const len = upper.length;
+        const terms = [];
+        const products = [];
+        const hexNotes = [];
+        let sum = 0;
+
+        for (let i = 0; i < len; i++) {
+          const ch = upper[i];
+          const digit = DIGITS.indexOf(ch);
+          const power = len - 1 - i;
+          const weight = Math.pow(base, power);
+          const prod = digit * weight;
+          sum += prod;
+
+          if (digit >= 10) {
+            hexNotes.push(`${ch}=${digit}`);
+          }
+          terms.push(`${digit}×${base}${toSuperscript(power)}`);
+          products.push(String(prod));
+        }
+
+        const nonZeroTerms = [];
+        for (let i = 0; i < len; i++) {
+          const digit = DIGITS.indexOf(upper[i]);
+          const power = len - 1 - i;
+          if (digit !== 0) {
+            const weight = Math.pow(base, power);
+            nonZeroTerms.push(base === 2 ? String(weight) : `${digit}×${weight}`);
+          }
+        }
+
+        return {
+          termsExpr: terms.join(" + "),
+          productsExpr: products.join(" + "),
+          compactProductsExpr: nonZeroTerms.length ? nonZeroTerms.join(" + ") : "0",
+          hexNote: hexNotes.length ? ` (với ${Array.from(new Set(hexNotes)).join(", ")})` : "",
+          sum
+        };
+      }
+
+      function buildExplanationHTML(q) {
+        const { value, fromBase, toBase, fromStr, toStr } = q;
+
+        // Special case: 0
+        if (value === 0) {
+          return `
+            <div class="explain-title">Cách tính nhanh</div>
+            <div class="explain-summary">
+              Số <strong class="mono">0</strong> có giá trị bằng <strong class="mono">0</strong> ở mọi hệ cơ số:
+              <strong class="mono">0<sub>${fromBase}</sub> = 0<sub>${toBase}</sub></strong>.
+            </div>
+          `;
+        }
+
+        // Case 1: Base 10 -> Base B (Repeated division)
+        if (fromBase === 10) {
+          const lines = buildDivisionLines(value, toBase);
+          return `
+            <div class="explain-title">Phương pháp chia lấy dư cho ${toBase}</div>
+            <ol class="explain-steps">
+              <li>Chia liên tiếp <span class="mono">${value}</span> cho <span class="mono">${toBase}</span> đến khi thương bằng <span class="mono">0</span>:
+                <div class="explain-pre">${escapeHtml(lines.join("\n"))}</div>
+              </li>
+              <li>Đọc các số dư từ dưới lên trên → <strong class="mono">${escapeHtml(toStr)}<sub>${toBase}</sub></strong>.</li>
+            </ol>
+          `;
+        }
+
+        // Case 2: Base B -> Base 10 (Power expansion)
+        if (toBase === 10) {
+          const exp = buildPowerExpansion(fromStr, fromBase);
+          const showCompact = fromBase === 2 && fromStr.length >= 4;
+          const step2Text = showCompact
+            ? `Chỉ cộng các vị trí có bit 1: <span class="mono">${escapeHtml(exp.compactProductsExpr)} = <strong>${exp.sum}</strong></span>`
+            : `Tính từng tích: <span class="mono">${escapeHtml(exp.productsExpr)} = <strong>${exp.sum}</strong></span>`;
+          return `
+            <div class="explain-title">Phương pháp nhân lũy thừa của ${fromBase}</div>
+            <ol class="explain-steps">
+              <li>Nhân từng chữ số với lũy thừa của <span class="mono">${fromBase}</span> từ phải sang trái${escapeHtml(exp.hexNote)}:
+                <div class="explain-pre">${escapeHtml(fromStr)} = ${escapeHtml(exp.termsExpr)}</div>
+              </li>
+              <li>${step2Text} → <strong class="mono">${exp.sum}<sub>10</sub></strong>.</li>
+            </ol>
+          `;
+        }
+
+        // Case 3: Base 2 -> Base 8 or 16 (Bit grouping + power of 2 per group)
+        if (fromBase === 2 && (toBase === 8 || toBase === 16)) {
+          const groupSize = toBase === 8 ? 3 : 4;
+          const grouped = groupBits(fromStr, groupSize).split(" ");
+          const mappings = grouped.map((g) => {
+            const val = parseInt(g, 2);
+            const digit = val.toString(toBase).toUpperCase();
+            return `${g}₂ = ${digit}${toBase === 16 && val >= 10 ? ` (${val})` : ""}`;
+          });
+          return `
+            <div class="explain-title">Nhóm từng cụm ${groupSize} bit (tính bằng lũy thừa của 2)</div>
+            <ol class="explain-steps">
+              <li>Chia <span class="mono">${escapeHtml(fromStr)}<sub>2</sub></span> thành các cụm ${groupSize} bit từ phải sang trái (thêm 0 bên trái nếu thiếu):
+                <div class="explain-pre">${escapeHtml(grouped.join(" | "))}</div>
+              </li>
+              <li>Đổi từng cụm sang hệ ${toBase}:
+                <div class="explain-pre">${escapeHtml(mappings.join("\n"))}</div>
+              </li>
+              <li>Ghép kết quả lại → <strong class="mono">${escapeHtml(toStr)}<sub>${toBase}</sub></strong>.</li>
+            </ol>
+          `;
+        }
+
+        // Case 4: Base 8 or 16 -> Base 2 (Expand each digit to 3 or 4 bits)
+        if ((fromBase === 8 || fromBase === 16) && toBase === 2) {
+          const groupSize = fromBase === 8 ? 3 : 4;
+          const chars = fromStr.split("");
+          const mappings = chars.map((ch) => {
+            const val = DIGITS.indexOf(ch);
+            const bits = val.toString(2).padStart(groupSize, "0");
+            const note = val >= 10 ? ` (${val})` : "";
+            return `${ch}${note} → ${bits}₂`;
+          });
+          const rawJoined = chars
+            .map((ch) => DIGITS.indexOf(ch).toString(2).padStart(groupSize, "0"))
+            .join(" ");
+          return `
+            <div class="explain-title">Đổi từng chữ số sang cụm ${groupSize} bit</div>
+            <ol class="explain-steps">
+              <li>Chuyển mỗi chữ số hệ ${fromBase} sang ${groupSize} bit nhị phân (chia lấy dư cho 2):
+                <div class="explain-pre">${escapeHtml(mappings.join("\n"))}</div>
+              </li>
+              <li>Ghép lại (<span class="mono">${escapeHtml(rawJoined)}</span>) và bỏ số 0 ở đầu → <strong class="mono">${escapeHtml(toStr)}<sub>2</sub></strong>.</li>
+            </ol>
+          `;
+        }
+
+        // Case 5: Base 8 <-> Base 16 (Two steps via Base 10: power expansion + division)
+        const exp = buildPowerExpansion(fromStr, fromBase);
+        const divLines = buildDivisionLines(value, toBase);
+        return `
+          <div class="explain-title">Đổi qua trung gian hệ 10 (Nhân lũy thừa → Chia lấy dư)</div>
+          <ol class="explain-steps">
+            <li>Đổi <span class="mono">${escapeHtml(fromStr)}<sub>${fromBase}</sub></span> sang hệ 10 bằng nhân lũy thừa${escapeHtml(exp.hexNote)}:
+              <div class="explain-pre">${escapeHtml(exp.termsExpr)} = ${escapeHtml(exp.productsExpr)} = ${value}</div>
+            </li>
+            <li>Đổi <span class="mono">${value}<sub>10</sub></span> sang hệ ${toBase} bằng chia lấy dư cho ${toBase}:
+              <div class="explain-pre">${escapeHtml(divLines.join("\n"))}</div>
+            </li>
+            <li>Đọc số dư từ dưới lên → <strong class="mono">${escapeHtml(toStr)}<sub>${toBase}</sub></strong>.</li>
+          </ol>
+        `;
+      }
+
+      function checkAnswer() {
+        if (state.answered) {
+          generateQuestion();
+          return;
+        }
+
+        const { value, toBase, toStr } = state.current;
+        const raw = quizAnswerInput.value.replace(/\s+/g, "").toUpperCase();
+
+        if (!raw) {
+          quizAnswerInput.classList.add("input-invalid");
+          quizHintEl.classList.add("error-text");
+          quizHintEl.textContent = "Bạn chưa nhập đáp án.";
+          quizAnswerInput.focus();
+          return;
+        }
+
+        if (!BASE_INFO[toBase].regex.test(raw)) {
+          const bad = uniqueInvalidChars(raw, toBase).map((c) => `"${c}"`).join(", ");
+          quizAnswerInput.classList.add("input-invalid");
+          quizHintEl.classList.add("error-text");
+          quizHintEl.textContent =
+            `Ký tự ${bad} không hợp lệ cho hệ ${toBase} (chỉ dùng ${BASE_INFO[toBase].allowedText}).`;
+          quizAnswerInput.focus();
+          return;
+        }
+
+        quizAnswerInput.classList.remove("input-invalid");
+        quizHintEl.classList.remove("error-text");
+        quizHintEl.textContent = `Ký tự hợp lệ cho hệ ${toBase}: ${BASE_INFO[toBase].allowedText}`;
+
+        const userVal = parseInt(raw, toBase);
+        const isCorrect = userVal === value;
+
+        state.answered = true;
+        state.total += 1;
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          if (state.streak > state.bestStreak) {
+            state.bestStreak = state.streak;
+            try {
+              localStorage.setItem(STORAGE_KEY_BEST, String(state.bestStreak));
+            } catch (_) {}
+          }
+        } else {
+          state.streak = 0;
+        }
+
+        updateStatsUI();
+
+        feedbackBoxEl.classList.remove("correct", "wrong");
+        feedbackBoxEl.classList.add("show", isCorrect ? "correct" : "wrong");
+
+        feedbackStatusEl.textContent = isCorrect ? "✓ Chính xác!" : "✕ Chưa đúng";
+        feedbackAnswerEl.innerHTML = isCorrect
+          ? `Đáp án: <span class="mono">${escapeHtml(toStr)}<sub>${toBase}</sub></span>`
+          : `Đáp án đúng: <span class="mono">${escapeHtml(toStr)}<sub>${toBase}</sub></span>`;
+
+        explainBlockEl.innerHTML = buildExplanationHTML(state.current);
+
+        quizAnswerInput.disabled = true;
+        btnCheck.textContent = "Câu tiếp theo →";
+        btnNext.textContent = "Câu mới";
+        btnCheck.focus();
+      }
+
+      quizForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        checkAnswer();
+      });
+
+      quizAnswerInput.addEventListener("input", () => {
+        if (quizAnswerInput.classList.contains("input-invalid")) {
+          quizAnswerInput.classList.remove("input-invalid");
+          quizHintEl.classList.remove("error-text");
+          const toBase = state.current.toBase;
+          quizHintEl.textContent = `Ký tự hợp lệ cho hệ ${toBase}: ${BASE_INFO[toBase].allowedText}`;
+        }
+      });
+
+      btnNext.addEventListener("click", () => {
+        generateQuestion();
+      });
+
+      document.querySelectorAll(".diff-btn[data-diff]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextDiff = btn.dataset.diff;
+          if (state.difficulty === nextDiff) return;
+          state.difficulty = nextDiff;
+          document.querySelectorAll(".diff-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.diff === nextDiff);
+          });
+          generateQuestion();
+        });
+      });
+
+      document.getElementById("btn-reset-stats").addEventListener("click", () => {
+        state.score = 0;
+        state.total = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        try {
+          localStorage.removeItem(STORAGE_KEY_BEST);
+        } catch (_) {}
+        updateStatsUI();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Enter" &&
+          tabPanels.practice.classList.contains("active") &&
+          state.answered &&
+          !["BUTTON", "INPUT", "TEXTAREA", "A"].includes(document.activeElement.tagName)
+        ) {
+          e.preventDefault();
+          generateQuestion();
+        }
+      });
+
+      // Initialize
+      updateStatsUI();
+      generateQuestion();
+    })();
+  </script>
+</body>
+</html>
